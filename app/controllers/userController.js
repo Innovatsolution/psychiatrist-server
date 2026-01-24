@@ -30,15 +30,21 @@ exports.signup = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Insert user
-    await pool.query(
+   const [result] = await pool.query(
       `INSERT INTO users (username, email, mobile, password)
        VALUES (?, ?, ?, ?)`,
       [username, email, mobile, hashedPassword]
     );
 
+    // Send response with user data
     res.json({
       status: true,
-      msg: "Signup successful"
+      msg: "Signup successful",
+      data: {
+        id: result.insertId,
+        username,
+        email
+      }
     });
 
   } catch (error) {

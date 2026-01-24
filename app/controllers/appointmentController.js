@@ -88,7 +88,7 @@ exports.bookAppointment = async (req, res) => {
 //Update appointment status
 exports.updateAppointmentStatus = async (req, res) => {
   try {
-    const { id, status, new_date } = req.body;
+    const { id, status, new_date, time_slot } = req.body;
 
     // Validate required fields
     if (!id || !status) {
@@ -113,18 +113,18 @@ exports.updateAppointmentStatus = async (req, res) => {
       // Update both date and status
       query = `
         UPDATE appointments 
-        SET book_date=?, status=? 
+        SET book_date=?, status=?, book_time=? 
         WHERE id=?
       `;
-      params = [new_date, status, id];
+      params = [new_date, status, time_slot, id];
     } else {
       // Update only status
       query = `
         UPDATE appointments 
-        SET status=? 
+        SET book_date=?, status=?, book_time=? 
         WHERE id=?
       `;
-      params = [status, id];
+      params = [new_date, status, time_slot, id];
     }
 
     const [result] = await pool.query(query, params);
