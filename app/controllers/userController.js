@@ -119,3 +119,39 @@ exports.login = async (req, res) => {
     });
   }
 };
+
+
+exports.getUsers = async (req, res) => {
+  try {
+    const { search } = req.query;
+
+    let query = "SELECT id, username, email, mobile, status FROM users";
+    let params = [];
+
+    // If search exists → apply filter
+    if (search) {
+      query += `
+        WHERE username LIKE ? 
+        OR email LIKE ? 
+        OR mobile LIKE ?
+      `;
+      const searchValue = `%${search}%`;
+      params = [searchValue, searchValue, searchValue];
+    }
+
+    const [users] = await pool.query(query, params);
+    console.log(users)
+    res.json({
+      status: true,
+      msg: "Users fetched successfully",
+      data: users
+    });
+
+  } catch (error) {
+    console.error("GET USERS ERROR:", error);
+    res.status(500).json({
+      status: false,
+      msg: "Server error"
+    });
+  }
+};

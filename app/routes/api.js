@@ -17,6 +17,7 @@ router.post("/login", authCtrl.login);
 router.post("/forgot-password", authCtrl.forgotPassword);
 router.post("/reset-password", authCtrl.resetPassword);
 router.post("/signup", authCtrl.signup);
+router.get("/users", userAuthCtrl.getUsers);
 
 
 // Doctor Routes
