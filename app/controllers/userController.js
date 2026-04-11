@@ -123,24 +123,48 @@ exports.login = async (req, res) => {
 
 exports.getUsers = async (req, res) => {
   try {
-    const { search } = req.query;
+    const { search, start_date, end_date } = req.query;
 
-    let query = "SELECT id, username, email, mobile, status FROM users";
+    let query = `
+      SELECT id, username, email, mobile, status, created_at 
+      FROM users
+    `;
+
+    let conditions = [];
     let params = [];
 
-    // If search exists → apply filter
+    // Search filter
     if (search) {
-      query += `
-        WHERE username LIKE ? 
+      conditions.push(`(
+        username LIKE ? 
         OR email LIKE ? 
         OR mobile LIKE ?
-      `;
+      )`);
       const searchValue = `%${search}%`;
-      params = [searchValue, searchValue, searchValue];
+      params.push(searchValue, searchValue, searchValue);
     }
 
+    // Date filters
+    if (start_date && end_date) {
+      conditions.push(`DATE(created_at) BETWEEN ? AND ?`);
+      params.push(start_date, end_date);
+    } else if (start_date) {
+      conditions.push(`DATE(created_at) >= ?`);
+      params.push(start_date);
+    } else if (end_date) {
+      conditions.push(`DATE(created_at) <= ?`);
+      params.push(end_date);
+    }
+
+    // Combine conditions
+    if (conditions.length > 0) {
+      query += " WHERE " + conditions.join(" AND ");
+    }
+
+    query += " ORDER BY id DESC";
+
     const [users] = await pool.query(query, params);
-    console.log(users)
+
     res.json({
       status: true,
       msg: "Users fetched successfully",
